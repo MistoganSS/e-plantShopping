@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { removeItem, updateQuantity } from "./CartSlice";
 import "./CartItem.css";
@@ -7,13 +7,21 @@ const CartItem = ({ onContinueShopping }) => {
   const cart = useSelector((state) => state.cart.items);
   const dispatch = useDispatch();
 
-  // Calculate total amount for all products in the cart
-  const calculateTotalAmount = () => {
-    return cart.reduce((total, item) => {
-      const cost = parseFloat(item.cost.replace("$", ""));
-      return total + item.quantity * cost;
-    }, 0);
-  };
+  // Memoized total number of plant units in the cart.
+  const totalPlants = useMemo(
+    () => cart.reduce((total, item) => total + item.quantity, 0),
+    [cart],
+  );
+
+  // Memoized total amount for all products in the cart.
+  const totalAmount = useMemo(
+    () =>
+      cart.reduce((total, item) => {
+        const cost = parseFloat(item.cost.replace("$", ""));
+        return total + item.quantity * cost;
+      }, 0),
+    [cart],
+  );
 
   const handleIncrement = (item) => {
     dispatch(updateQuantity({ ...item, quantity: item.quantity + 1 }));
@@ -31,11 +39,13 @@ const CartItem = ({ onContinueShopping }) => {
     dispatch(removeItem(item.name));
   };
 
-  // Calculate total cost based on quantity for an item
+  // Calculate total cost for a single cart item based on its quantity.
   const calculateTotalCost = (item) => {
     const cost = parseFloat(item.cost.replace("$", ""));
     return item.quantity * cost;
   };
+
+  // Checkout button placeholder: show a clear message to users.
   const handleCheckoutShopping = (e) => {
     alert("Coming Soon.");
   };
@@ -43,10 +53,10 @@ const CartItem = ({ onContinueShopping }) => {
   return (
     <div className="cart-container">
       <h2 style={{ color: "black" }}>
-        Total Plans: {cart.length}
+        Total Plants: {totalPlants}
       </h2>
       <h2 style={{ color: "black" }}>
-        Total Cart Amount: ${calculateTotalAmount()}
+        Total Cart Amount: ${totalAmount}
       </h2>
       <div>
         {cart.map((item) => (
