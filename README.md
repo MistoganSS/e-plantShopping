@@ -6,6 +6,7 @@ An online plant store interface developed with React and Vite. The application a
 
 Live Application: 
 
+https://mistoganss.github.io/e-plantShopping/
 ---
 
 ## Overview
